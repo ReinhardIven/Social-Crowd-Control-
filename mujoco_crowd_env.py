@@ -17,7 +17,7 @@ import numpy as np
 from robot_kinematics import CHASSIS_RADIUS, WHEEL_RADIUS, WHEELBASE, vw_to_wheel_vel
 from Day3_ModellingCrowd import compute_repulsion
 from Day3_Estimation import alpha_beta_update
-from Day4_ForceField import force_field_planner
+from Day4_ForceField import force_field_fair_planner, force_field_planner
 
 HUMAN_RADIUS = 0.30
 COMFORT_DIST = 0.25  # jarak bersih (surface-to-surface) nyaman
@@ -206,8 +206,8 @@ def step_crowd_sfm(
         to_goal = human_goals[i] - human_pos[i]
         dist_g = float(np.linalg.norm(to_goal))
         if dist_g < 0.35:
-            # Aliran koridor: mulai lagi dari sisi awal agar tidak ping-pong mendadak
-            human_pos[i] = human_starts[i].copy()
+            # Balik arah kontinu (swap start <-> goal) agar tidak ada teleportasi fisik
+            human_starts[i], human_goals[i] = human_goals[i].copy(), human_starts[i].copy()
             to_goal = human_goals[i] - human_pos[i]
             dist_g = max(float(np.linalg.norm(to_goal)), 1e-4)
 
@@ -266,6 +266,11 @@ def run_episode(
     B_rep: float = 0.6,
     planner_mode: str = "force_field",
     sarl_planner=None,
+    k_att: float = 1.5,
+    k_f: float = 0.6,
+    k_w: float = 2.0,
+    k_tang: float = 0.5,
+    t_pred: float = 0.6,
 ) -> dict[str, float | bool]:
     """Menjalankan 1 episode di MuJoCo dan mengembalikan 5 metrik evaluasi."""
     rng = np.random.default_rng(seed)
@@ -274,7 +279,9 @@ def run_episode(
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
 
-    h_pos = [p.copy() for p in h_starts]
+    h_starts_ep = [p.copy() for p in h_starts]
+    h_goals_ep = [p.copy() for p in h_goals]
+    h_pos = [p.copy() for p in h_starts_ep]
     h_vel = [np.zeros(2) for _ in range(num_humans)]
     h_est_pos: list[np.ndarray | None] = [None] * num_humans
     h_est_vel = [np.zeros(2) for _ in range(num_humans)]
@@ -290,6 +297,7 @@ def run_episode(
     jerk_sum = 0.0
     discomfort_steps = 0
     min_clearance = float("inf")
+    max_h_jump = 0.0
     collided = False
     success = False
 
@@ -357,15 +365,34 @@ def run_episode(
                         sensed_velocities,
                         prev_w=prev_omega,
                     )
+            elif planner_mode == "force_field_fair":
+                v_cmd, w_cmd, _ = force_field_fair_planner(
+                    r_pos,
+                    r_theta,
+                    goal_pos,
+                    sensed_positions,
+                    sensed_velocities,
+                    k_att=k_att,
+                    A_rep=A_rep,
+                    B_rep=B_rep,
+                    k_tang=k_tang,
+                    t_pred=t_pred,
+                    sense_range=sense_range,
+                    k_w=k_w,
+                    k_f=k_f,
+                )
             else:
                 v_cmd, w_cmd, _ = force_field_planner(
                     r_pos,
                     r_theta,
                     goal_pos,
                     sensed_positions,
+                    k_att=k_att,
                     A_rep=A_rep,
                     B_rep=B_rep,
                     sense_range=sense_range,
+                    k_w=k_w,
+                    k_f=k_f,
                 )
             jerk_sum += abs(w_cmd - prev_omega) / control_dt
             prev_omega = w_cmd
@@ -373,8 +400,12 @@ def run_episode(
             w_l, w_r = vw_to_wheel_vel(v_cmd, w_cmd)
 
             # 3. Step Crowd & MuJoCo Physics
-            step_crowd_sfm(h_pos, h_vel, h_goals, h_starts, r_pos, control_dt)
+            prev_h_pos = [p.copy() for p in h_pos]
+            step_crowd_sfm(h_pos, h_vel, h_goals_ep, h_starts_ep, r_pos, control_dt)
             for i in range(num_humans):
+                h_jump = float(np.linalg.norm(h_pos[i] - prev_h_pos[i]))
+                if h_jump > max_h_jump:
+                    max_h_jump = h_jump
                 mocap_id = model.body(f"human_{i}").mocapid[0]
                 data.mocap_pos[mocap_id][0] = float(h_pos[i][0])
                 data.mocap_pos[mocap_id][1] = float(h_pos[i][1])
@@ -397,11 +428,13 @@ def run_episode(
     return {
         "success": success,
         "collision": collided,
+        "timeout": (not success and not collided),
         "nav_time": float(data.time),
         "discomfort_rate": discomfort_steps / max(ticks, 1),
         "path_efficiency": straight_dist / max(path_length, 1e-6) if success else 0.0,
         "angular_jerk": jerk_sum / max(ticks, 1),
         "min_clearance": min_clearance,
+        "max_h_jump": max_h_jump,
     }
 
 
