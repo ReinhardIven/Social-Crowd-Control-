@@ -91,13 +91,16 @@ def main() -> None:
         flush=True,
     )
 
-    # 2. Grid-search PF Fair-Info Tuned pada val_seeds (100..109)
+    # 2. Grid-search PF Fair-Info Tuned (strictly 1-step 0.15s & general t_pred) pada val_seeds (100..109)
     print("\n=== [2/3] Grid-Search PF Fair-Info Tuned (val seeds 100..109, 10 manusia) ===", flush=True)
     best_fair_cfg: dict[str, float] = {}
     best_fair_m: dict[str, float] = {}
     best_fair_key = (-1e9, -1e9)
+    best_fair1_cfg: dict[str, float] = {}
+    best_fair1_m: dict[str, float] = {}
+    best_fair1_key = (-1e9, -1e9)
     for a_rep, b_rep, k_tang, t_pred in itertools.product(
-        (3.0, 4.5, 6.0), (0.40, 0.55), (0.45, 0.70), (0.60, 0.90)
+        (3.0, 4.5, 6.0), (0.40, 0.55), (0.45, 0.70), (0.15, 0.60, 0.90)
     ):
         res = [
             run_episode(
@@ -116,19 +119,30 @@ def main() -> None:
         ]
         m = summarize(res)
         key = val_score(m)
+        cfg = {
+            "A_rep": a_rep,
+            "B_rep": b_rep,
+            "k_att": 1.8,
+            "k_f": 0.7,
+            "k_tang": k_tang,
+            "t_pred": t_pred,
+        }
         if key > best_fair_key:
             best_fair_key = key
-            best_fair_cfg = {
-                "A_rep": a_rep,
-                "B_rep": b_rep,
-                "k_att": 1.8,
-                "k_f": 0.7,
-                "k_tang": k_tang,
-                "t_pred": t_pred,
-            }
+            best_fair_cfg = cfg
             best_fair_m = m
+        if t_pred == 0.15 and key > best_fair1_key:
+            best_fair1_key = key
+            best_fair1_cfg = cfg
+            best_fair1_m = m
     print(
-        f"  Terpilih PF Fair-Info Tuned: {best_fair_cfg} | "
+        f"  Terpilih PF Fair-Info (0.15s): {best_fair1_cfg} | "
+        f"Val SR={best_fair1_m['SR']*100:.0f}% CR={best_fair1_m['CR']*100:.0f}% "
+        f"TO={best_fair1_m['TO']*100:.0f}% T={best_fair1_m['T_nav']:.2f}s",
+        flush=True,
+    )
+    print(
+        f"  Terpilih PF Fair-Info (Best):  {best_fair_cfg} | "
         f"Val SR={best_fair_m['SR']*100:.0f}% CR={best_fair_m['CR']*100:.0f}% "
         f"TO={best_fair_m['TO']*100:.0f}% T={best_fair_m['T_nav']:.2f}s",
         flush=True,
@@ -161,7 +175,17 @@ def main() -> None:
             ),
         ),
         (
-            "PF Fair-Info Tuned",
+            "PF Fair-Info (0.15s)",
+            lambda s: run_episode(
+                num_humans=num_humans,
+                seed=s,
+                sensor_noise=noise,
+                planner_mode="force_field_fair",
+                **best_fair1_cfg,
+            ),
+        ),
+        (
+            "PF Fair-Info (Best)",
             lambda s: run_episode(
                 num_humans=num_humans,
                 seed=s,
@@ -171,7 +195,7 @@ def main() -> None:
             ),
         ),
         (
-            "SARL (Non-Holonomic)",
+            "Pure SARL (1-Step)",
             lambda s: run_episode(
                 num_humans=num_humans,
                 seed=s,
@@ -209,11 +233,11 @@ def main() -> None:
 
     # Buat grafik perbandingan 4 panel
     names = [name for name, _ in summary_rows]
-    short_labels = ["PF\nOriginal", "PF Classic\nTuned", "PF Fair-Info\nTuned", "SARL\n(Non-Hol.)"]
-    colors = ["#64748b", "#3b82f6", "#0ea5e9", "#f97316"]
+    short_labels = ["PF\nOrig.", "PF Classic\nTuned", "PF Fair\n(0.15s)", "PF Fair\n(Best)", "Pure SARL\n(1-Step)"]
+    colors = ["#64748b", "#3b82f6", "#38bdf8", "#0284c7", "#f97316"]
     x = np.arange(len(names))
 
-    fig, axes = plt.subplots(1, 4, figsize=(16, 4.6))
+    fig, axes = plt.subplots(1, 4, figsize=(17, 4.8))
 
     # Panel 1: Success Rate (%)
     sr_vals = [m["SR"] * 100.0 for _, m in summary_rows]
@@ -268,7 +292,7 @@ def main() -> None:
         axes[3].text(b.get_x() + b.get_width() / 2, v + max(dr_vals) * 0.03 + 0.002, f"{v:.3f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
 
     fig.suptitle(
-        "Apple-to-Apple Zero-Leakage: Non-Holonomic 2-Wheel MuJoCo (10 Manusia, 20 Test Seeds 0..19)",
+        "Apple-to-Apple Murni (Zero-Leakage): PF vs Pure 1-Step SARL (Non-Holonomic, 10 Manusia, 20 Test Seeds)",
         fontsize=12,
         fontweight="bold",
         y=0.98,
