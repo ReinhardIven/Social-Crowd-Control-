@@ -120,7 +120,7 @@ def _collate_padded(batch_rf: list[np.ndarray], batch_pf: list[np.ndarray]) -> t
 
 
 class SARLValueNet(nn.Module):
-    """Pure SARL Value Network (Chen et al., ICRA 2019) dengan Masked Self-Attention."""
+    """Pure SARL Value Network (Chen et al., ICRA 2019) versi compact 128/64 dengan Masked Self-Attention."""
 
     def __init__(self, robot_dim: int = 4, pair_dim: int = PAIR_DIM, embed_dim: int = 64) -> None:
         super().__init__()
