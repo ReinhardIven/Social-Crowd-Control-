@@ -21,7 +21,7 @@ import json
 import pathlib
 import subprocess
 
-ROOT = pathlib.Path("d:/Robotics")
+ROOT = pathlib.Path(__file__).resolve().parent
 SCRATCH = pathlib.Path(r"C:\Users\Rein\.gemini\antigravity\brain\3336455b-58ef-46b7-bd7d-e696abd0255d\scratch")
 SCRATCH.mkdir(parents=True, exist_ok=True)
 OUT_HTML = SCRATCH / "panduan_pemula.html"

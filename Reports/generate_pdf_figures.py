@@ -6,6 +6,11 @@ Tidak memodifikasi file proyek yang sudah ada.
 """
 
 from __future__ import annotations
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 
 import json
 import math
@@ -19,10 +24,10 @@ from matplotlib.patches import Circle, Patch
 import mujoco
 import numpy as np
 
-from Day2_controllergoal import wrap_to_pi
-from Day3_Estimation import alpha_beta_update
-from Day4_ForceField import force_field_planner
-from mujoco_crowd_env import (
+from Shared.Day2_controllergoal import wrap_to_pi
+from Shared.Day3_Estimation import alpha_beta_update
+from Shared.Day4_ForceField import force_field_planner
+from Shared.mujoco_crowd_env import (
     HUMAN_RADIUS,
     build_crowd_spec,
     generate_crowd_scenario,
@@ -30,15 +35,16 @@ from mujoco_crowd_env import (
     run_episode,
     step_crowd_sfm,
 )
-from robot_kinematics import CHASSIS_RADIUS, vw_to_wheel_vel
-from sarl_agent import SARLPlanner, _teacher_policy
+from Shared.robot_kinematics import CHASSIS_RADIUS, vw_to_wheel_vel
+from Shared.sarl_agent import SARLPlanner
+from Shared.sarl_sim import _il_demonstrator as _teacher_policy
 
 warnings.filterwarnings("ignore")
 
 R_SUM = CHASSIS_RADIUS + HUMAN_RADIUS  # 0.45 m
-WEIGHTS_PATH = "d:/Robotics/sarl_weights.pt"
-OUT_AB = "d:/Robotics/fig_kondisi_a_vs_b.png"
-OUT_FC = "d:/Robotics/fig_fairness_and_ceiling.png"
+WEIGHTS_PATH = str(Path(__file__).resolve().parents[1] / "Model-Pretrained" / "sarl_weights.pt")
+OUT_AB = str(Path(__file__).resolve().parents[1] / "Reports" / "fig_kondisi_a_vs_b.png")
+OUT_FC = str(Path(__file__).resolve().parents[1] / "Reports" / "fig_fairness_and_ceiling.png")
 OUT_STATS = r"C:\Users\Rein\.gemini\antigravity\brain\3336455b-58ef-46b7-bd7d-e696abd0255d\scratch\pdf_stats.json"
 
 plt.rcParams.update({

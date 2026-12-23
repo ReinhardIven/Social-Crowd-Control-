@@ -14,9 +14,9 @@ from mujoco.studio import messages
 from mujoco.studio import plugin
 import numpy as np
 
-from Day3_Estimation import alpha_beta_update
-from Day4_ForceField import force_field_planner
-from mujoco_crowd_env import (
+from Shared.Day3_Estimation import alpha_beta_update
+from Shared.Day4_ForceField import force_field_planner
+from Shared.mujoco_crowd_env import (
     CHASSIS_RADIUS,
     HUMAN_RADIUS,
     build_crowd_spec,
@@ -24,7 +24,7 @@ from mujoco_crowd_env import (
     get_robot_pose,
     step_crowd_sfm,
 )
-from robot_kinematics import vw_to_wheel_vel
+from Shared.robot_kinematics import vw_to_wheel_vel
 
 
 class SimPlugin(plugin.SimPlugin):

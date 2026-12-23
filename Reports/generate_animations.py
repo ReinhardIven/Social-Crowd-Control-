@@ -24,18 +24,18 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import torch
 
-# Silence module-level test prints from Day4_ForceField / Day3_Estimation
-ROOT_DIR = Path(__file__).resolve().parent
+# Silence module-level test prints from Shared.Day4_ForceField / Day3_Estimation
+ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 with contextlib.redirect_stdout(io.StringIO()):
-    from Day2_controllergoal import wrap_to_pi
-    from Day3_Estimation import alpha_beta_update
-    from Day3_ModellingCrowd import compute_repulsion
-    from Day4_ForceField import force_field_planner
-    from Day5_Sarl_Reward import compute_sarl_reward
-    from mujoco_crowd_env import (
+    from Shared.Day2_controllergoal import wrap_to_pi
+    from Shared.Day3_Estimation import alpha_beta_update
+    from Shared.Day3_ModellingCrowd import compute_repulsion
+    from Shared.Day4_ForceField import force_field_planner
+    from Shared.Day5_Sarl_Reward import compute_sarl_reward
+    from Shared.mujoco_crowd_env import (
         CHASSIS_RADIUS,
         COMFORT_DIST,
         HUMAN_RADIUS,
@@ -44,8 +44,8 @@ with contextlib.redirect_stdout(io.StringIO()):
         get_robot_pose,
         step_crowd_sfm,
     )
-    from robot_kinematics import vw_to_wheel_vel
-    from sarl_agent import (
+    from Shared.robot_kinematics import vw_to_wheel_vel
+    from Shared.sarl_agent import (
         CANDIDATE_ACTIONS,
         CONTROL_DECISION_DT,
         SARLPlanner,
@@ -56,7 +56,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 # -----------------------------------------------------------------------------
 # Paths & Constants (9:16 Vertical Portrait)
 # -----------------------------------------------------------------------------
-OUT_DIR = ROOT_DIR / "video_animations"
+OUT_DIR = ROOT_DIR / "Reports" / "video_animations"
 FONT_DIR = OUT_DIR / "fonts"
 PREVIEW_DIR = OUT_DIR / "previews"
 CACHE_DIR = OUT_DIR / "cache"
@@ -1739,7 +1739,7 @@ def main() -> None:
     print(f"Canvas: {W}x{H} @ {FPS}fps (ITB logo REMOVED)")
     print(f"Fonts:\n  Title: {GEORGIA_PATH}\n  Body : {JOST_REG_PATH}\n  Med  : {JOST_MED_PATH}\n  Bold : {JOST_BOLD_PATH}")
 
-    sarl_planner = SARLPlanner(weights_path=str(ROOT_DIR / "sarl_weights.pt"))
+    sarl_planner = SARLPlanner(weights_path=str(ROOT_DIR / "Model-Pretrained" / "sarl_weights.pt"))
 
     ff6_mp4, ff6_ticks, ff6_meta = record_episode(
         "ff_6_seed0", num_humans=6, seed=0, planner_mode="force_field", A_rep=7.0, B_rep=0.6

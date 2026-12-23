@@ -7,6 +7,11 @@ Tidak memodifikasi file proyek yang sudah ada.
 """
 
 from __future__ import annotations
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 
 import math
 import time
@@ -22,12 +27,12 @@ import mujoco
 import numpy as np
 import torch
 
-from Day2_controllergoal import wrap_to_pi
-from Day3_Estimation import alpha_beta_update
-from Day3_ModellingCrowd import compute_repulsion
-from Day4_ForceField import force_field_planner
-from Day5_Sarl_Reward import compute_sarl_reward
-from mujoco_crowd_env import (
+from Shared.Day2_controllergoal import wrap_to_pi
+from Shared.Day3_Estimation import alpha_beta_update
+from Shared.Day3_ModellingCrowd import compute_repulsion
+from Shared.Day4_ForceField import force_field_planner
+from Shared.Day5_Sarl_Reward import compute_sarl_reward
+from Shared.mujoco_crowd_env import (
     COMFORT_DIST,
     HUMAN_RADIUS,
     build_crowd_spec,
@@ -36,15 +41,15 @@ from mujoco_crowd_env import (
     run_episode,
     step_crowd_sfm,
 )
-from robot_kinematics import CHASSIS_RADIUS, vw_to_wheel_vel
-from sarl_agent import CANDIDATE_ACTIONS, SARLPlanner, build_sarl_features
+from Shared.robot_kinematics import CHASSIS_RADIUS, vw_to_wheel_vel
+from Shared.sarl_agent import CANDIDATE_ACTIONS, SARLPlanner, build_sarl_features
 
 warnings.filterwarnings("ignore")
 
 R_SUM = CHASSIS_RADIUS + HUMAN_RADIUS  # 0.45 m
-WEIGHTS_PATH = "d:/Robotics/sarl_weights.pt"
-OUT_AUDIT_PNG = "d:/Robotics/audit_current_sarl.png"
-OUT_PF_PNG = "d:/Robotics/pf_failure_cases_sim.png"
+WEIGHTS_PATH = str(Path(__file__).resolve().parents[1] / "Model-Pretrained" / "sarl_weights.pt")
+OUT_AUDIT_PNG = str(Path(__file__).resolve().parents[1] / "Reports" / "audit_current_sarl.png")
+OUT_PF_PNG = str(Path(__file__).resolve().parents[1] / "Reports" / "pf_failure_cases_sim.png")
 
 plt.rcParams.update({
     "font.size": 9.5,

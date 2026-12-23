@@ -1,4 +1,9 @@
-from mujoco_crowd_env import run_episode
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from Shared.mujoco_crowd_env import run_episode
 # tuning             
 seeds = [0, 1, 2, 3, 4]
 A_list = [3.0, 5.0, 7.0]

@@ -11,6 +11,11 @@ PF Original vs PF Classic Tuned vs PF Fair-Info Tuned vs SARL.
 """
 
 from __future__ import annotations
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 
 import itertools
 
@@ -19,8 +24,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from mujoco_crowd_env import run_episode
-from sarl_agent import SARLPlanner
+from Shared.mujoco_crowd_env import run_episode
+from Shared.sarl_agent import SARLPlanner
 
 
 def summarize(results: list[dict]) -> dict[str, float]:
@@ -150,7 +155,7 @@ def main() -> None:
 
     # 3. Evaluasi akhir pada HELD-OUT TEST SPLIT (seeds 0..19)
     print("\n=== [3/3] Evaluasi Held-Out Test (seeds 0..19, 20 seed, 10 manusia) ===", flush=True)
-    sarl = SARLPlanner(weights_path="d:/Robotics/sarl_weights.pt")
+    sarl = SARLPlanner(weights_path=str(Path(__file__).resolve().parents[1] / "Model-Pretrained" / "sarl_weights.pt"))
 
     methods = [
         (
@@ -298,7 +303,7 @@ def main() -> None:
         y=0.98,
     )
     plt.tight_layout(rect=[0, 0, 1, 0.93])
-    out_path = "d:/Robotics/comparison_ff_vs_sarl.png"
+    out_path = str(Path(__file__).resolve().parents[1] / "Reports" / "comparison_ff_vs_sarl.png")
     plt.savefig(out_path, dpi=150)
     print(f"\nGrafik tersimpan di: {out_path}", flush=True)
 

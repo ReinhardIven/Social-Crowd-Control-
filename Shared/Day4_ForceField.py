@@ -1,7 +1,7 @@
 import math
 import numpy as np
-from Day2_controllergoal import wrap_to_pi
-from Day3_ModellingCrowd import compute_repulsion
+from Shared.Day2_controllergoal import wrap_to_pi
+from Shared.Day3_ModellingCrowd import compute_repulsion
 
 
 def force_field_planner(

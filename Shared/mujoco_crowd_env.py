@@ -14,10 +14,10 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
-from robot_kinematics import CHASSIS_RADIUS, WHEEL_RADIUS, WHEELBASE, vw_to_wheel_vel
-from Day3_ModellingCrowd import compute_repulsion
-from Day3_Estimation import alpha_beta_update
-from Day4_ForceField import force_field_fair_planner, force_field_planner
+from Shared.robot_kinematics import CHASSIS_RADIUS, WHEEL_RADIUS, WHEELBASE, vw_to_wheel_vel
+from Shared.Day3_ModellingCrowd import compute_repulsion
+from Shared.Day3_Estimation import alpha_beta_update
+from Shared.Day4_ForceField import force_field_fair_planner, force_field_planner
 
 HUMAN_RADIUS = 0.30
 COMFORT_DIST = 0.25  # jarak bersih (surface-to-surface) nyaman

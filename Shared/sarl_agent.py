@@ -17,7 +17,13 @@ Implementasi SARL Murni (tanpa fitur rekayasa manual & tanpa multi-step rollout)
 
 from __future__ import annotations
 
+<<<<<<< Updated upstream:sarl_agent.py
 import copy
+=======
+import argparse
+from collections import deque
+from Shared.sarl_variants import Training, PaperValueNet, orca_teacher
+>>>>>>> Stashed changes:Shared/sarl_agent.py
 import math
 import random
 import time
@@ -26,6 +32,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+<<<<<<< Updated upstream:sarl_agent.py
 from Day2_controllergoal import wrap_to_pi
 from Day3_Estimation import alpha_beta_update
 from Day3_ModellingCrowd import compute_repulsion
@@ -95,6 +102,14 @@ def build_sarl_features(
 
         rows.append([px_loc / 4.0, py_loc / 4.0, vx_loc / 1.5, vy_loc / 1.5, d / 4.0])
     return robot_feat, np.array(rows, dtype=np.float32)
+=======
+from Shared.sarl_sim import (
+    HUMAN_RADIUS, R_SUM, SENSE_RANGE, CONTROL_DECISION_DT, PAIR_DIM, DUMMY_ROW,
+    CANDIDATE_ACTIONS, _ACTIONS_V, _ACTIONS_W, CHASSIS_RADIUS, compute_sarl_reward,
+    build_sarl_features, candidates, _sim_kinematic_crowd_step, _il_demonstrator,
+    _generate_training_scenario, _step_robot_and_sense,
+)
+>>>>>>> Stashed changes:Shared/sarl_agent.py
 
 
 def _mirror_sample(rf: np.ndarray, pf: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -169,9 +184,21 @@ class SARLValueNet(nn.Module):
 class SARLPlanner:
     """Pure 1-Step Bellman Lookahead Planner (Chen et al., ICRA 2019)."""
 
+<<<<<<< Updated upstream:sarl_agent.py
     def __init__(self, weights_path: str | None = None, gamma: float = 0.97) -> None:
         self.net = SARLValueNet()
         self.gamma = gamma
+=======
+    def __init__(self, weights_path: str | None = None, gamma: float = 0.97, config: Training | None = None) -> None:
+        self.shaped = bool(config and config.shaped)
+        self.reward_fn = compute_sarl_reward
+        if self.shaped:
+            from Shared.sarl_sim import navigation_reward
+            self.reward_fn = navigation_reward
+        self.net = (PaperValueNet(config.preferred_speed, CHASSIS_RADIUS, HUMAN_RADIUS)
+                    if config and config.model == "paper" else SARLValueNet())
+        self.gamma = config.discount(CONTROL_DECISION_DT) if config else gamma
+>>>>>>> Stashed changes:Shared/sarl_agent.py
         self.last_attention: np.ndarray | None = None
         if weights_path is not None:
             self.net.load_state_dict(torch.load(weights_path, map_location="cpu", weights_only=True))
@@ -462,7 +489,7 @@ def _step_robot_and_sense(
 
 def _eval_mujoco_val(planner: SARLPlanner) -> tuple[float, str]:
     """Validasi di MuJoCo nyata pada 10 held-out seeds (100..109) — TIDAK menyentuh seed tes 0..19."""
-    from mujoco_crowd_env import run_episode
+    from Shared.mujoco_crowd_env import run_episode
 
     was_training = planner.net.training
     planner.net.eval()
@@ -480,6 +507,12 @@ def _eval_mujoco_val(planner: SARLPlanner) -> tuple[float, str]:
     t10 = sum(float(r["nav_time"]) for r in r10) / len(r10)
 
     score = 0.5 * sr0 + 2.0 * sr10 - 2.5 * cr10 - 1.2 * dr10 - 0.01 * t10
+<<<<<<< Updated upstream:sarl_agent.py
+=======
+    if getattr(planner, "shaped", False):
+        # Rank by crowded successes first, then penalize collisions and timeouts.
+        score = 100*sr10 + .5*sr0 - 2.5*cr10 - 1.2*to10 - dr10 - .01*t10
+>>>>>>> Stashed changes:Shared/sarl_agent.py
     msg = (
         f"val={score:+.3f} | 0h:{int(sr0)}/1({r0['nav_time']:.1f}s) | "
         f"10h(10s):SR={sr10*100:.0f}% CR={cr10*100:.0f}% TO={to10*100:.0f}% DR={dr10:.3f} T={t10:.1f}s"
@@ -492,9 +525,25 @@ def _eval_mujoco_val(planner: SARLPlanner) -> tuple[float, str]:
 def train_sarl(save_path: str = "d:/Robotics/sarl_weights.pt") -> None:
     """Melatih Pure 1-Step SARL (Chen et al., 2019): Stage 1 IL Warm-Start + Stage 2 Deep V-Learning."""
     t0 = time.time()
+<<<<<<< Updated upstream:sarl_agent.py
     torch.manual_seed(42)
     np.random.seed(42)
     random.seed(42)
+=======
+    device = torch.device(device)
+    if device.type == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA unavailable. Check your NVIDIA driver and CUDA build of PyTorch.")
+    if save_path is None:
+        output_dir = Path(__file__).resolve().parents[1] / "runs"
+        output_dir.mkdir(exist_ok=True)
+        save_path = output_dir / time.strftime("sarl_retrained_%Y%m%d_%H%M%S.pt")
+    print("Training on", torch.cuda.get_device_name(device) if device.type == "cuda" else device,
+          "->", save_path, flush=True)
+    cfg = config or Training.current()
+    torch.manual_seed(cfg.seed)
+    np.random.seed(cfg.seed)
+    random.seed(cfg.seed)
+>>>>>>> Stashed changes:Shared/sarl_agent.py
 
     gamma = 0.97
     planner = SARLPlanner(gamma=gamma)
@@ -510,6 +559,7 @@ def train_sarl(save_path: str = "d:/Robotics/sarl_weights.pt") -> None:
     il_samples: list[tuple[np.ndarray, np.ndarray, float]] = []
     il_success = 0
     il_coll = 0
+<<<<<<< Updated upstream:sarl_agent.py
     n_il_eps = 500
     for ep in range(n_il_eps):
         n_h = 0 if (ep % 12 == 0) else densities[(ep % (len(densities) - 1)) + 1]
@@ -520,6 +570,11 @@ def train_sarl(save_path: str = "d:/Robotics/sarl_weights.pt") -> None:
         h_vel = np.zeros_like(h_pos)
         h_est_pos: list[np.ndarray | None] = [None] * n_h
         h_est_vel = [np.zeros(2) for _ in range(n_h)]
+=======
+    n_il_eps = cfg.il_episodes
+    replay = deque(maxlen=cfg.capacity)
+    from Shared.sarl_workers import trajectories, WIDTH
+>>>>>>> Stashed changes:Shared/sarl_agent.py
 
         use_noise = (ep % 2 == 1) and (n_h > 0)
         side = 1.0 if rng.random() < 0.5 else -1.0
