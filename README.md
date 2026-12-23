@@ -1,5 +1,7 @@
 # Social Crowd Robot Navigation in MuJoCo: Classical Force Field vs Deep Learning (SARL)
 
+[Pelatihan SARL di GPU dengan demonstrasi ORCA](SARL_GPU.md) | [Monitor pelatihan](SARL_GPU_Monitor.ipynb)
+
 Proyek analisis perbandingan pendekatan **Classical (Force Field / SFM)** vs **Deep Learning (SARL — Socially Attentive Reinforcement Learning)** untuk navigasi robot *2-wheel differential drive* pada lingkup **Sensing, State Estimation, dan Motion Planning** menggunakan **MuJoCo**.
 
 ## Struktur Berkas Utama
