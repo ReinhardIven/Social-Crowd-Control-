@@ -301,7 +301,18 @@ def run_episode(
     collided = False
     success = False
 
-    viewer = mujoco.viewer.launch_passive(model, data) if view else None
+    viewer = None
+    if view:
+        viewer = mujoco.viewer.launch_passive(
+            model, data, show_left_ui=False, show_right_ui=False
+        )
+        with viewer.lock():
+            viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+            viewer.cam.lookat[:] = (0.0, 0.0, 0.0)
+            viewer.cam.azimuth = 90.0
+            viewer.cam.elevation = -90.0
+            viewer.cam.distance = 13.5
+        viewer.sync()
     try:
         v_cmd, w_cmd = 0.0, 0.0
         ticks = 0
