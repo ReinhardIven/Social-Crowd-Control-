@@ -6,8 +6,6 @@ MUJOCO_LOG.TXT
 .DS_Store
 Thumbs.db
 1809.08835v2.pdf
-<<<<<<< Updated upstream
-=======
 demonstration_cache/
 
 # Local training artifacts
@@ -16,4 +14,3 @@ demonstration_cache/
 /orca_sweeps/
 *.log
 /sarl_retrained_*.pt
->>>>>>> Stashed changes

@@ -1,21 +1,10 @@
 # Social Crowd Robot Navigation in MuJoCo
 
-<<<<<<< Updated upstream
-Proyek analisis perbandingan pendekatan **Classical (Force Field / SFM)** vs **Deep Learning (SARL — Socially Attentive Reinforcement Learning)** untuk navigasi robot *2-wheel differential drive* pada lingkup **Sensing, State Estimation, dan Motion Planning** menggunakan **MuJoCo**.
-=======
-This project compares classical potential-field navigation and Socially Attentive Reinforcement Learning (SARL) for a differential-drive robot in a simulated pedestrian crowd.
+This project compares classical potential-field navigation with Socially Attentive Reinforcement Learning (SARL) for a differential-drive robot in a simulated pedestrian crowd. It includes two pretrained SARL models, one trained with ORCA demonstrations and the other with predictive Artificial Potential Field (APF) demonstrations.
 
-| Folders | What to find |
-|---|---|
-| [Model-Pretrained](Model-Pretrained/) | ORCA-trained and APF-trained SARL checkpoints with their configurations |
-| [Evaluation](Evaluation/) | Held-out MuJoCo evaluation and earlier comparison scripts |
-| [CPU-Training](CPU-Training/) | Serial CPU training and robot examples |
-| [GPU-Training](GPU-Training/) | GPU trainers, APF preparation and monitoring notebooks |
-| [Shared](Shared/) | SARL models and policies, crowd dynamics, robot control and MuJoCo |
-| [Reports](Reports/) | Reports, reference papers, figures and videos |
->>>>>>> Stashed changes
+## Quick start
 
-From the repository root in PowerShell:
+Run these commands from the repository root in PowerShell.
 
 ```powershell
 python -m venv .venv
@@ -24,4 +13,17 @@ python -m venv .venv
 .\.venv\Scripts\python.exe Evaluation/evaluate.py --model APF-SARL
 ```
 
-For matching CUDA evaluation or GPU training, follow the [GPU setup guide](GPU-Training/SARL_GPU.md). For the directory map, scenario settings, checkpoint conventions and workflow commands, see the [repository guide](REPOSITORY_GUIDE.md).
+Both commands evaluate the saved checkpoints on the same 20 held-out scenarios. For CUDA setup and training, see the [GPU guide](GPU-Training/SARL_GPU.md).
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| [Model-Pretrained](Model-Pretrained/) | ORCA and APF checkpoints with their matching configurations |
+| [Evaluation](Evaluation/) | Held-out MuJoCo tests and historical comparisons |
+| [CPU-Training](CPU-Training/) | CPU trainer and robot control examples |
+| [GPU-Training](GPU-Training/) | GPU trainers, demonstration preparation, and monitoring |
+| [Shared](Shared/) | SARL models, robot control, crowd dynamics, and simulation |
+| [Reports](Reports/) | Reports, papers, figures, and videos |
+
+The [repository guide](REPOSITORY_GUIDE.md) describes the test scenario, training commands, and checkpoint recovery. The [project report](Reports/LAPORAN_HASIL.md) is available in Indonesian.
