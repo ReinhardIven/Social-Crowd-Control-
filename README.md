@@ -19,7 +19,7 @@ Both commands evaluate the saved checkpoints on the same 20 held-out scenarios. 
 <img width="727" height="554" alt="image" src="https://github.com/user-attachments/assets/4e409b85-46d2-4b7d-9498-0e4267a3f6e5" />
 
 
-Simulation of the test scenario in MuJoCo
+Simulation of the test scenario in MuJoCo. Robot is Blue, Goal is Green
 
 
 From the repository root in PowerShell, launch the viewer with a saved checkpoint.
