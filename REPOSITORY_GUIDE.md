@@ -1,6 +1,6 @@
 # Repository guide
 
-The project runs a two-wheel differential-drive robot through a simulated pedestrian crowd. SARL uses attention to estimate state value and scores 24 candidate motion commands. The pretrained variants use the same network architecture and training schedule with different demonstration teachers.
+The project runs a two-wheel differential-drive robot through a simulated pedestrian crowd. SARL uses attention to estimate state value and scores 24 candidate motion commands. The pretrained SARL model uses predictive APF demonstrations.
 
 ## Set up and choose a model
 
@@ -8,7 +8,6 @@ Use the repository root as the working directory. The [README](README.md) shows 
 
 | Model | Teacher and files |
 |---|---|
-| [ORCA-SARL](Model-Pretrained/ORCA-SARL/) | Tuned ORCA-based demonstrations with differential-drive steering. The folder contains the validation-selected weights and run configuration. |
 | [APF-SARL](Model-Pretrained/APF-SARL/) | Predictive artificial potential field demonstrations. The folder contains the validation-selected weights and run configuration. |
 | Legacy SARL | `Model-Pretrained/sarl_weights.pt` belongs to the earlier network and is used by the historical comparison scripts. |
 
@@ -17,7 +16,6 @@ Keep `best.pt` and `config.json` together. The configuration selects the network
 ## Reproduce the held-out test
 
 ```powershell
-.\.venv\Scripts\python.exe Evaluation/evaluate.py --model ORCA-SARL --device cuda
 .\.venv\Scripts\python.exe Evaluation/evaluate.py --model APF-SARL --device cuda
 ```
 
@@ -28,7 +26,7 @@ The robot starts at (−3, 0) m and heads for (3, 0) m. Pedestrians travel right
 ## Train and resume
 
 - **CPU** Run `.\.venv\Scripts\python.exe -u CPU-Training/train_sarl.py` for the original serial workflow. See [CPU training](CPU-Training/README.md).
-- **GPU** Run `.\.venv\Scripts\python.exe -u GPU-Training/train_sarl_apf_gpu.py` or substitute `train_sarl_orca_gpu.py`. The paper-style schedule uses 3,000 demonstrations, 50 imitation epochs and 10,000 reinforcement learning episodes with batches of 100. The accelerated trainer uses parallel CPU simulation and CUDA for network updates.
+- **GPU** Run `.\.venv\Scripts\python.exe -u GPU-Training/train_sarl_apf_gpu.py`. The paper-style schedule uses 3,000 demonstrations, 50 imitation epochs and 10,000 reinforcement learning episodes with batches of 100. The accelerated trainer uses parallel CPU simulation and CUDA for network updates.
 - **Preparation and monitoring** The [APF notebook](GPU-Training/APF_Preparation.ipynb) generates or verifies reusable CPU demonstrations. The [monitor](GPU-Training/SARL_GPU_Monitor.ipynb) uses redirected logs. The [GPU guide](GPU-Training/SARL_GPU.md) shows the log commands.
 - **Checkpoints** Under a GPU run directory, `best.pt` is the completed imitation checkpoint. `parallel_rl/best.pt` is selected by validation and `parallel_rl/latest.pt` holds the state used for resuming. Restart with the same run directory to continue or choose a new `--run-dir` for a fresh experiment.
 

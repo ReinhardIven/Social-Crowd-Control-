@@ -23,8 +23,7 @@ def pack(state):
 
 def episode(ep, cfg, rng, demo=False):
     """Yield greedy action requests, then return one episode of transitions."""
-    tuned_orca = getattr(cfg, 'tuned_orca', False)
-    shaped = tuned_orca or getattr(cfg, "navigation_shaping", False)
+    shaped = getattr(cfg, "navigation_shaping", False)
     if shaped:
         from Shared.sarl_sim import navigation_reward
     score = navigation_reward if shaped else a.compute_sarl_reward
@@ -46,11 +45,7 @@ def episode(ep, cfg, rng, demo=False):
     outcome = 'timeout'
     for step in range(167):
         if demo:
-            if cfg.expert == 'orca':
-                command = a.orca_teacher(pos, theta, v, goal, hp, hv, a.R_SUM + (.20 if tuned_orca else 0.),
-                                         a.CONTROL_DECISION_DT, cfg.orca_horizon, 4. if tuned_orca else 2.)
-            else:
-                command = a._il_demonstrator(pos, theta, goal, hp, hv, side=side)
+            command = a._il_demonstrator(pos, theta, goal, hp, hv, side=side)
         elif rng.random() < cfg.epsilon:
             command = a.CANDIDATE_ACTIONS[rng.integers(ACTIONS)]
         else:
@@ -96,7 +91,7 @@ def cache_folder(cfg):
     for name in ('sarl_sim', 'sarl_workers', 'Day2_controllergoal', 'Day3_Estimation',
                  'Day3_ModellingCrowd', 'Day5_Sarl_Reward', 'robot_kinematics'):
         digest.update((root / (name + '.py')).read_text(encoding='utf8').encode())
-    settings = [getattr(cfg, "navigation_shaping", False), getattr(cfg, "tuned_orca", False), cfg.expert, cfg.scenario_seed, float(cfg.orca_horizon) if cfg.expert == 'orca' else None]
+    settings = [getattr(cfg, "navigation_shaping", False), cfg.expert, cfg.scenario_seed]
     digest.update(json.dumps(settings).encode())
     return root.parent / 'demonstration_cache' / f'{cfg.expert}_{cfg.scenario_seed}_{digest.hexdigest()[:16]}'
 

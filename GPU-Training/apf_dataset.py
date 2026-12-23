@@ -10,7 +10,7 @@ import numpy as np
 def inspect_cache(root):
     root = Path(root)
     cfg = json.loads((root/'config.json').read_text())
-    if cfg['expert'] != 'field' or not cfg['navigation_shaping'] or cfg['tuned_orca']:
+    if cfg['expert'] != 'field' or not cfg['navigation_shaping']:
         raise ValueError('Expected predictive APF with the shared navigation reward')
     episodes, hashes = [], {}
     terminal = {'success': 1., 'timeout': -.75, 'collision': -1.}

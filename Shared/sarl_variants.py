@@ -9,7 +9,7 @@ from torch import nn
 @dataclass(frozen=True)
 class Training:
     model: str = 'paper'
-    expert: str = 'orca'
+    expert: str = 'field'
     il_episodes: int = 3000
     epochs: int = 50
     il_lr: float = .01
@@ -32,20 +32,15 @@ class Training:
     validate_every: int = 150
     seed: int = 42
     scenario_seed: int = 2026
-    orca_horizon: float = 5.
-    tuned_orca: bool = False
     navigation_shaping: bool = False
 
     @property
     def shaped(self):
-        return self.tuned_orca or self.navigation_shaping
+        return self.navigation_shaping
 
     @classmethod
     def load(cls, path):
         data = json.loads(path.read_text())
-        # Compatibility with checkpoints written before the trainer was renamed.
-        if "experiment_b" in data:
-            data["tuned_orca"] = data.pop("experiment_b")
         return cls(**data)
 
     @classmethod
@@ -56,13 +51,13 @@ class Training:
                    epsilon_start=.25, epsilon_end=.02, decay=1104, seed_replay=False)
 
     def __post_init__(self):
-        if self.model not in ('paper', 'current') or self.expert not in ('orca', 'field'):
+        if self.model not in ('paper', 'current') or self.expert != 'field':
             raise ValueError('Unknown model or expert')
         if not (0 <= self.epsilon_end <= self.epsilon_start <= 1 and 0 < self.gamma <= 1):
             raise ValueError('Invalid exploration or discount')
         if min(self.il_episodes, self.epochs, self.il_lr, self.rl_lr, self.il_batch,
                self.rl_batch, self.decay, self.updates, self.target_every, self.validate_every,
-               self.preferred_speed, self.orca_horizon) <= 0 or min(self.rl_episodes, self.warmup) < 0:
+               self.preferred_speed) <= 0 or min(self.rl_episodes, self.warmup) < 0:
             raise ValueError('Invalid training count, speed or rate')
         if self.capacity < max(self.warmup, self.rl_batch):
             raise ValueError('Replay capacity too small')
@@ -108,4 +103,3 @@ class PaperValueNet(nn.Module):
         weights = scores.masked_fill(~valid, -1e9).softmax(1) * valid
         crowd = (weights[..., None] * self.interaction(e)).sum(1)
         return self.value(torch.cat([state, crowd], -1)).squeeze(-1), weights
-from Shared.sarl_sim import orca_teacher

@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import argparse
 from collections import deque
-from Shared.sarl_variants import Training, PaperValueNet, orca_teacher
+from Shared.sarl_variants import Training, PaperValueNet
 import math
 import random
 import time

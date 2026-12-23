@@ -23,7 +23,5 @@
   "validate_every": 150,
   "seed": 42,
   "scenario_seed": 2026,
-  "orca_horizon": 5.0,
-  "tuned_orca": false,
   "navigation_shaping": true
 }

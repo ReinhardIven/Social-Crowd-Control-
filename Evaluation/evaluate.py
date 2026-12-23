@@ -1,4 +1,4 @@
-"""Evaluate either saved model on held-out MuJoCo crowd scenarios."""
+"""Evaluate the pretrained APF-trained model on held-out MuJoCo crowd scenarios."""
 import argparse
 import sys
 from pathlib import Path
@@ -9,7 +9,7 @@ from Shared.sarl_agent import SARLPlanner, Training
 from Shared.mujoco_crowd_env import run_episode
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--model', choices=['ORCA-SARL', 'APF-SARL'], default='ORCA-SARL')
+parser.add_argument('--model', choices=['APF-SARL'], default='APF-SARL')
 parser.add_argument('--device', choices=['cpu', 'cuda'], default='cpu')
 parser.add_argument('--view', action='store_true', help='Open the interactive MuJoCo viewer')
 parser.add_argument('--episodes', type=int, help='Defaults to one with --view and 20 otherwise')

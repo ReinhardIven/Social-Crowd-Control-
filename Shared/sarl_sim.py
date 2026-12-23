@@ -200,7 +200,7 @@ def _sim_kinematic_crowd_step(
 
 
 # ---------------------------------------------------------------------------
-# Demonstrasi Guru Sederhana untuk Stage 1 Imitation Learning (seperti ORCA di Chen 2019)
+# Demonstrasi Guru Sederhana untuk Stage 1 Imitation Learning (predictive APF)
 # ---------------------------------------------------------------------------
 def _il_demonstrator(
     robot_pos: np.ndarray,
@@ -324,62 +324,6 @@ def _step_robot_and_sense(
                     sensed_vel.append(h_vel[i].copy())
 
     return r_pos, r_theta, v_act, w_act, min_clear, sensed_pos, sensed_vel
-
-
-def orca_teacher(pos, theta, speed, goal, people, velocities, radius, dt, horizon, gain=2.):
-    """Project goal velocity onto reciprocal half-planes, then steer the two wheels.
-
-    Uses the ORCA velocity obstacle geometry (https://gamma-web.iacs.umd.edu/ORCA/).
-    If planes conflict, brake. The final steering projection is approximate.
-    """
-    heading = np.array([math.cos(theta), math.sin(theta)])
-    current = speed * heading
-    desired = goal - pos
-    desired *= min(.8 / max(np.linalg.norm(desired), 1e-9), 1 / dt)
-    velocity = desired.copy()
-    planes = []
-    for p, vel in zip(people, velocities):
-        delta = p - pos
-        dv = current - vel
-        d2 = delta @ delta
-        overlap = d2 <= radius**2
-        period = dt if overlap else horizon
-        offset = dv - delta / period
-        dot = offset @ delta
-        if overlap or (dot < 0 and dot**2 > radius**2 * (offset @ offset)):
-            length = np.linalg.norm(offset)
-            normal = offset / length if length > 1e-10 else -heading
-            shift = radius / period - length
-        else:
-            side = 1 if delta[0]*dv[1] > delta[1]*dv[0] else -1
-            normal = (side*math.sqrt(d2-radius**2)*np.array([-delta[1], delta[0]]) - radius*delta) / d2
-            shift = -(dv @ normal)
-        bound = normal @ current + .5 * shift
-        if normal @ velocity < bound:
-            # Solve the constrained projection along this boundary inside the speed disk.
-            if bound > .8:
-                return 0., 0.
-            tangent = np.array([-normal[1], normal[0]])
-            base = bound * normal
-            hi = math.sqrt(max(0., .8**2 - bound**2))
-            lo = -hi
-            for n, b in planes:
-                a, gap = n @ tangent, b - n @ base
-                if abs(a) < 1e-10:
-                    if gap > 1e-9:
-                        return 0., 0.
-                elif a > 0:
-                    lo = max(lo, gap/a)
-                else:
-                    hi = min(hi, gap/a)
-            if lo > hi:
-                return 0., 0.
-            velocity = base + tangent * np.clip(desired @ tangent, lo, hi)
-        planes.append((normal, bound))
-    if np.linalg.norm(velocity) < 1e-9:
-        return 0., 0.
-    turn = math.remainder(math.atan2(velocity[1], velocity[0]) - theta, 2*math.pi)
-    return max(0., float(velocity @ heading)), float(np.clip(gain*turn, -1.6, 1.6))
 
 
 def navigation_reward(previous, distance, gap):
