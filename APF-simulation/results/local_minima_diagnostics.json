@@ -1,0 +1,68 @@
+{
+  "seed_03": {
+    "min_goal_distance_m": 2.9556780396123643,
+    "min_goal_distance_time_s": 22.34999999999849,
+    "final_goal_distance_m": 4.136850404840035,
+    "trace_polyline_length_m": 13.956160448012117,
+    "mean_speed_m_s": 0.5582464179205592,
+    "max_speed_m_s": 0.7812477894018267,
+    "percent_time_speed_below_0.05_m_s": 2.8000000000000003,
+    "total_path_heading_change_rad": 21.330622605419073,
+    "net_heading_change_rad": -1.7175950255966734,
+    "goal_bearing_sweep_rad": -0.2655017289759223,
+    "goal_bearing_sweep_turns": -0.04225591256596273,
+    "percent_time_within_1m_of_goal": 0.0,
+    "last_5s_path_length_m": 3.4656221095038857,
+    "last_5s_net_displacement_m": 1.2001252944748477,
+    "last_5s_goal_bearing_sweep_rad": 0.2937633662796588,
+    "last_5s_goal_bearing_sweep_turns": 0.04675389184272271,
+    "last_5s_mean_speed_m_s": 0.6931244219011614,
+    "w_command_sign_changes": 10,
+    "goal_distance_samples": {
+      "0s": 6.0,
+      "5s": 5.906041078237184,
+      "10s": 7.1966801356281245,
+      "15s": 4.7024392968645685,
+      "20s": 4.033471616873465,
+      "25s": 4.136850404840035
+    },
+    "outcome": "timeout",
+    "final_xy_m": [
+      -0.9918991874481428,
+      1.0854824500082991
+    ]
+  },
+  "seed_08": {
+    "min_goal_distance_m": 0.6083279709981095,
+    "min_goal_distance_time_s": 24.999999999997023,
+    "final_goal_distance_m": 0.6083279709981095,
+    "trace_polyline_length_m": 16.7133346865592,
+    "mean_speed_m_s": 0.6685333874624584,
+    "max_speed_m_s": 0.781309146383924,
+    "percent_time_speed_below_0.05_m_s": 2.0,
+    "total_path_heading_change_rad": 16.609218293835283,
+    "net_heading_change_rad": 8.61745794562812,
+    "goal_bearing_sweep_rad": 2.7672163800112948,
+    "goal_bearing_sweep_turns": 0.44041616548365825,
+    "percent_time_within_1m_of_goal": 2.3952095808383236,
+    "last_5s_path_length_m": 3.7009703856424427,
+    "last_5s_net_displacement_m": 3.184423459292352,
+    "last_5s_goal_bearing_sweep_rad": 1.6069329702578974,
+    "last_5s_goal_bearing_sweep_turns": 0.255751325433886,
+    "last_5s_mean_speed_m_s": 0.7401940771288986,
+    "w_command_sign_changes": 10,
+    "goal_distance_samples": {
+      "0s": 6.0,
+      "5s": 5.866476667239701,
+      "10s": 7.5365090008556255,
+      "15s": 5.489774576115262,
+      "20s": 3.1038773978826883,
+      "25s": 0.6083279709981095
+    },
+    "outcome": "timeout",
+    "final_xy_m": [
+      3.5661926783892994,
+      -0.2224607184134496
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "validation_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109
+  ],
+  "selection_metric": "SR - 0.5*CR - 0.1*DR",
+  "tie_breaker": "lower navigation time T_nav",
+  "selected_matched_015": {
+    "A_rep": 4.5,
+    "B_rep": 0.55,
+    "k_tang": 0.45,
+    "t_pred": 0.15,
+    "SR": 0.5,
+    "CR": 0.5,
+    "TO": 0.0,
+    "DR": 0.09390465898228714,
+    "T_nav_s": 15.240000000000444,
+    "selection_score": 0.24060953410177127
+  },
+  "selected_best_horizon": {
+    "A_rep": 6.0,
+    "B_rep": 0.55,
+    "k_tang": 0.45,
+    "t_pred": 0.9,
+    "SR": 0.8,
+    "CR": 0.0,
+    "TO": 0.2,
+    "DR": 0.003792344497607655,
+    "T_nav_s": 23.349999999997937,
+    "selection_score": 0.7996207655502393
+  }
+}
