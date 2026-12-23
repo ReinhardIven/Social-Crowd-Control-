@@ -1,0 +1,197 @@
+{
+  "n_episodes": 20,
+  "outcomes": {
+    "success": 10,
+    "collision": 8,
+    "timeout": 2
+  },
+  "rates": {
+    "success_rate": 0.5,
+    "collision_rate": 0.4,
+    "timeout_rate": 0.1
+  },
+  "metrics": {
+    "navigation_time_s": {
+      "n": 10,
+      "mean": 20.56499999999911,
+      "std": 4.26471635112378,
+      "median": 21.47499999999898,
+      "min": 11.850000000000627,
+      "max": 24.69999999999719
+    },
+    "discomfort_rate": {
+      "n": 20,
+      "mean": 0.07571814907686851,
+      "std": 0.06733393638033344,
+      "median": 0.08958818958818959,
+      "min": 0.0,
+      "max": 0.23684210526315788
+    },
+    "path_efficiency": {
+      "n": 10,
+      "mean": 0.4702737810029157,
+      "std": 0.10027504971673845,
+      "median": 0.43607251002943626,
+      "min": 0.3717246933639996,
+      "max": 0.6886087813135927
+    },
+    "angular_jerk_rad_s2": {
+      "n": 20,
+      "mean": 0.9904809291319022,
+      "std": 0.24752058576137093,
+      "median": 1.0012340810553502,
+      "min": 0.5542501266479563,
+      "max": 1.538138240058992
+    },
+    "min_clearance_m": {
+      "n": 20,
+      "mean": 0.12945270886765076,
+      "std": 0.14878803208813202,
+      "median": 0.14421606780485302,
+      "min": -0.04726381743473901,
+      "max": 0.4194600693992717
+    },
+    "final_goal_distance_m": {
+      "n": 20,
+      "mean": 1.999887144697602,
+      "std": 2.0575409187893774,
+      "median": 0.3241878101008882,
+      "min": 0.1748283636765965,
+      "max": 4.703705503750381
+    },
+    "mean_sensed_humans": {
+      "n": 20,
+      "mean": 6.598807176469792,
+      "std": 0.6685511278306429,
+      "median": 6.778157894736842,
+      "min": 5.149797570850202,
+      "max": 7.601503759398496
+    }
+  },
+  "global": {
+    "min_clearance_m": -0.04726381743473901,
+    "max_human_step_m": 0.05250000000000022
+  },
+  "definitions": {
+    "success": "distance to goal < 0.20 m, checked at a 0.05 s tick before collision",
+    "collision": "true center distance - (0.15 + 0.30) m < 0",
+    "timeout": "neither success nor collision within 25.0 s",
+    "nav_time_s": "terminal MuJoCo time; mean/median/std reported over successful episodes only",
+    "fallback": "if no success, T_nav=25.0 s and path efficiency=0.0, matching repo summarize()",
+    "discomfort_rate": "ticks with true clearance < 0.25 m / total control ticks, averaged over all episodes",
+    "path_efficiency": "6.0 m / accumulated robot path length, successful episodes only",
+    "angular_jerk_rad_s2": "mean |omega_t - omega_{t-1}| / 0.05 s over all episodes"
+  },
+  "method": "APF Fair-Info (t_pred = 0.15 s)",
+  "planner_function": "Shared.Day4_ForceField.force_field_fair_planner",
+  "planner_parameters": {
+    "r_robot": 0.15,
+    "r_human": 0.3,
+    "k_att": 1.8,
+    "A_rep": 4.5,
+    "B_rep": 0.55,
+    "k_tang": 0.45,
+    "t_pred": 0.15,
+    "k_w": 2.0,
+    "k_f": 0.7,
+    "v_max": 0.8,
+    "w_max": 1.8,
+    "stop_radius": 0.15
+  },
+  "scenario": {
+    "robot_model": "two-wheel differential drive, MuJoCo",
+    "robot_radius_m": 0.15,
+    "pedestrian_radius_m": 0.3,
+    "pedestrians": 10,
+    "max_episode_time_s": 25.0,
+    "sensor_range_m": 4.0,
+    "position_noise_std_m": 0.03,
+    "physics_timestep_s": 0.002,
+    "control_interval_s": 0.05,
+    "sarl_decision_interval_s": 0.15,
+    "apf_decision_interval_s": 0.15,
+    "test_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "robot_start_m": [
+      -3.0,
+      0.0
+    ],
+    "goal_m": [
+      3.0,
+      0.0
+    ],
+    "goal_tolerance_m": 0.2,
+    "comfort_clearance_m": 0.25,
+    "success_stop_radius_m": 0.15
+  },
+  "validation": {
+    "purpose": "Select A_rep, B_rep, k_tang for the matched 0.15 s lookahead arm without touching test seeds 0-19.",
+    "seeds": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109
+    ],
+    "grid": {
+      "A_rep": [
+        3.0,
+        4.5,
+        6.0
+      ],
+      "B_rep": [
+        0.4,
+        0.55
+      ],
+      "k_tang": [
+        0.45,
+        0.7
+      ],
+      "t_pred": [
+        0.15,
+        0.6,
+        0.9
+      ]
+    },
+    "fixed": {
+      "k_att": 1.8,
+      "k_f": 0.7
+    },
+    "selection_metric": "SR - 0.5*CR - 0.1*DR",
+    "tie_breaker": "lower navigation time T_nav",
+    "arm": "t_pred == 0.15",
+    "selected": {
+      "A_rep": 4.5,
+      "B_rep": 0.55,
+      "k_tang": 0.45,
+      "t_pred": 0.15
+    },
+    "grid_results_file": "validation_grid.csv",
+    "note": "The repository script compares PF Fair-Info (0.15 s) with PF Fair-Info (best horizon). This folder reports the matched one-step 0.15 s arm; seeds 0-19 are used only for this final test."
+  }
+}

@@ -1,0 +1,4 @@
+mujoco>=4.0.1
+numpy>=1.26
+matplotlib>=3.8
+imageio-ffmpeg>=0.4

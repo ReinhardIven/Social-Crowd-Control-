@@ -1,0 +1,60 @@
+{
+  "method": "APF Fair-Info (matched one-step 0.15 s lookahead)",
+  "scenario": {
+    "robot_model": "two-wheel differential drive, MuJoCo",
+    "robot_radius_m": 0.15,
+    "pedestrian_radius_m": 0.3,
+    "pedestrians": 10,
+    "max_episode_time_s": 25.0,
+    "sensor_range_m": 4.0,
+    "position_noise_std_m": 0.03,
+    "physics_timestep_s": 0.002,
+    "control_interval_s": 0.05,
+    "sarl_decision_interval_s": 0.15,
+    "apf_decision_interval_s": 0.05,
+    "test_seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+    "robot_start_m": [-3.0, 0.0],
+    "goal_m": [3.0, 0.0],
+    "goal_tolerance_m": 0.2,
+    "comfort_clearance_m": 0.25,
+    "success_stop_radius_m": 0.15
+  },
+  "planner": {
+    "display_name": "APF Fair-Info (t_pred = 0.15 s)",
+    "function": "Shared.Day4_ForceField.force_field_fair_planner",
+    "source_file": "Shared/Day4_ForceField.py (relative to repository root)",
+    "invocation": "once per 0.05 s control tick, hold the returned (v, omega) until the next tick",
+    "parameters": {
+      "r_robot": 0.15,
+      "r_human": 0.3,
+      "k_att": 1.8,
+      "A_rep": 4.5,
+      "B_rep": 0.55,
+      "k_tang": 0.45,
+      "t_pred": 0.15,
+      "k_w": 2.0,
+      "k_f": 0.7,
+      "v_max": 0.8,
+      "w_max": 1.8,
+      "stop_radius": 0.15
+    },
+    "parameters_rationale": "Validation-selected PF Fair-Info (t_pred=0.15 s) arm of the repository's held-out benchmark. k_att=1.8 and k_f=0.7 are fixed in that benchmark; k_w, v_max, w_max and stop_radius are repository defaults."
+  },
+  "validation": {
+    "purpose": "Select A_rep, B_rep, k_tang for the matched 0.15 s lookahead arm without touching test seeds 0-19.",
+    "seeds": [100, 101, 102, 103, 104, 105, 106, 107, 108, 109],
+    "grid": {
+      "A_rep": [3.0, 4.5, 6.0],
+      "B_rep": [0.4, 0.55],
+      "k_tang": [0.45, 0.7],
+      "t_pred": [0.15, 0.6, 0.9]
+    },
+    "fixed": {"k_att": 1.8, "k_f": 0.7},
+    "selection_metric": "SR - 0.5*CR - 0.1*DR",
+    "tie_breaker": "lower navigation time T_nav",
+    "arm": "t_pred == 0.15",
+    "selected": {"A_rep": 4.5, "B_rep": 0.55, "k_tang": 0.45, "t_pred": 0.15},
+    "grid_results_file": "validation_grid.csv",
+    "note": "The repository script compares PF Fair-Info (0.15 s) with PF Fair-Info (best horizon). This folder reports the matched one-step 0.15 s arm; seeds 0-19 are used only for this final test."
+  }
+}

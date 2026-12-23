@@ -1,0 +1,33 @@
+{
+  "started_utc": "2026-12-23T12:22:51Z",
+  "elapsed_s": 12.242054399997869,
+  "python": "3.12.14 (main, Sep  1 2026, 14:17:39) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "1.26.4",
+  "mujoco": "4.2.0",
+  "repo_commit": "5b9e6f98b626eb76c556a6f282721f84e7dc3dd8",
+  "config_sha256": "81db103c50ab499242d52dde9cc63d2bffe4b358f951b2d3031ac060b47be836",
+  "simulate_sha256": "6b350ff90980229719324d587fea520d77a3bf71ebabe7c6025ab59747c1bb5d",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ]
+}
